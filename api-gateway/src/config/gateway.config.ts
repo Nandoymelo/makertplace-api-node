@@ -1,5 +1,4 @@
-import { registerAs } from '@nestjs/config';
-
+import { registerAs } from '@nestjs/config'
 
 export const gatewayConfig = registerAs('gateway', () => ({
   users: {
@@ -18,4 +17,4 @@ export const gatewayConfig = registerAs('gateway', () => ({
     url: process.env.PAYMENTS_SERVICE_URL || 'http://localhost:3003',
     timeout: 10000,
   },
-}));
+}))
