@@ -1,7 +1,12 @@
-import { ExecutionContext, Injectable } from '@nestjs/common'
+import {
+  ExecutionContext,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
 import { AuthGuard } from '@nestjs/passport'
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js'
+import type { AuthenticatedUser } from '../interfaces/jwt-payload.interface.js'
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
@@ -18,5 +23,22 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     if (isPublic) return true
 
     return super.canActivate(context)
+  }
+
+  handleRequest<TUser = AuthenticatedUser>(
+    err: unknown,
+    user: TUser | false,
+    info: unknown,
+  ): TUser {
+    if (err) {
+      throw err
+    }
+
+    if (!user) {
+      const reason = info instanceof Error ? info.message : 'Unauthorized'
+      throw new UnauthorizedException(reason)
+    }
+
+    return user
   }
 }
