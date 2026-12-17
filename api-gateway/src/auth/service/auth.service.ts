@@ -13,7 +13,7 @@ import { firstValueFrom } from 'rxjs'
 import { gatewayConfig } from '../../config/gateway.config.js'
 import type { LoginDto } from '../dto/login.dto.js'
 import type { RegisterDto } from '../dto/register.dto.js'
-import type { JwtPayload } from '../interfaces/jwt-payload.interface.js'
+import type { AuthResponse } from '../interfaces/jwt-payload.interface.js'
 
 export interface UserSession {
   valid: boolean
@@ -36,9 +36,9 @@ export class AuthService {
     private readonly serviceConfig: ConfigType<typeof gatewayConfig>,
   ) {}
 
-  validateJwtToken(token: string): JwtPayload {
+  validateJwtToken(token: string): AuthResponse {
     try {
-      return this.jwtService.verify<JwtPayload>(token)
+      return this.jwtService.verify<AuthResponse>(token)
     } catch {
       throw new UnauthorizedException('Invalid JWT token')
     }
@@ -59,7 +59,7 @@ export class AuthService {
     }
   }
 
-  async login(loginDto: LoginDto) {
+  async login(loginDto: LoginDto): Promise<AuthResponse> {
     try {
       const { data } = await firstValueFrom(
         this.httpService.post(
@@ -75,7 +75,7 @@ export class AuthService {
     }
   }
 
-  async register(registerDto: RegisterDto) {
+  async register(registerDto: RegisterDto): Promise<AuthResponse> {
     try {
       const { data } = await firstValueFrom(
         this.httpService.post(

@@ -8,9 +8,8 @@ export interface TrackedRequest {
 
 @Injectable()
 export class CustomThrottlerGuard extends ThrottlerGuard {
-  protected async getTracker(req: TrackedRequest): Promise<string> {
-    return [req.ip ?? 'unknown', req.headers['user-agent'] ?? 'unknown'].join(
-      '-',
-    )
+  protected async getTracker(req: Record<string, unknown>): Promise<string> {
+    const { ip, headers } = req as unknown as TrackedRequest
+    return [ip ?? 'unknown', headers?.['user-agent'] ?? 'unknown'].join('-')
   }
 }

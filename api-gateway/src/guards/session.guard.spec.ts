@@ -3,7 +3,7 @@ import {
   ExecutionContext,
   UnauthorizedException,
 } from '@nestjs/common'
-import type { AuthService } from '../service/auth.service.js'
+import type { AuthService } from '../auth/service/auth.service.js'
 import { SessionGuard } from './session.guard.js'
 
 describe('SessionGuard', () => {

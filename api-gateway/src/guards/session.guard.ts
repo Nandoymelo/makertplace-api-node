@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common'
 import type { Request } from 'express'
-import { AuthService } from '../service/auth.service.js'
+import { AuthService } from '../auth/service/auth.service.js'
 
 // Autentica por token de sessão opaco (header `x-session-token`), validado no
 // users-service. Alternativa ao JWT: use com @Public() para pular o guard global.

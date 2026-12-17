@@ -5,8 +5,8 @@ import {
 } from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
 import { AuthGuard } from '@nestjs/passport'
-import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js'
-import type { AuthenticatedUser } from '../interfaces/jwt-payload.interface.js'
+import { IS_PUBLIC_KEY } from '../auth/decorators/public.decorator.js'
+import type { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface.js'
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
