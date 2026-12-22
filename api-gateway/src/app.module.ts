@@ -11,6 +11,12 @@ import { LoggingMiddleware } from './middleware/logging/logging.middleware.js'
 import { AuthModule } from './auth/auth.module.js'
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js'
 import { RoleGuard } from './guards/role.guard.js'
+import { HealthModule } from './health/health.module.js'
+import { HealthCheckModule } from './common/health/health-check.module.js'
+import { FallbackModule } from './common/fallback/fallback.module.js'
+import { CircuitBreakerModule } from './common/circuit-breaker/circuit-breaker.module.js'
+import { TimeoutModule } from './common/timeout/timeout.module.js';
+import { RetryModule } from './common/retry/retry.module.js';
 
 @Module({
   imports: [
@@ -41,6 +47,12 @@ import { RoleGuard } from './guards/role.guard.js'
     ProxyModule,
     MiddlewareModule,
     AuthModule,
+    HealthCheckModule,
+    HealthModule,
+    FallbackModule,
+    CircuitBreakerModule,
+    TimeoutModule,
+    RetryModule,
   ],
   controllers: [AppController],
   providers: [

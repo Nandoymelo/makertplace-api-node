@@ -2,6 +2,11 @@ import { HttpService } from '@nestjs/axios'
 import { Test, TestingModule } from '@nestjs/testing'
 import { AxiosError } from 'axios'
 import { of, throwError } from 'rxjs'
+import { CircuitBreakerService } from '../../common/circuit-breaker/circuit-breaker.service.js'
+import { CacheFallbackService } from '../../common/fallback/cache.fallback.js'
+import { DefaultFallbackService } from '../../common/fallback/default.fallback.js'
+import { RetryService } from '../../common/retry/retry.service.js'
+import { TimeoutService } from '../../common/timeout/timeout.service.js'
 import { gatewayConfig } from '../../config/gateway.config.js'
 import { ProxyService } from './proxy.service.js'
 
@@ -16,10 +21,19 @@ describe('ProxyService', () => {
         ProxyService,
         { provide: HttpService, useValue: httpService },
         { provide: gatewayConfig.KEY, useValue: gatewayConfig() },
+        CircuitBreakerService,
+        CacheFallbackService,
+        DefaultFallbackService,
+        RetryService,
+        TimeoutService,
       ],
     }).compile()
 
     service = module.get<ProxyService>(ProxyService)
+    // Sem espera real entre as tentativas
+    vi.spyOn(module.get(RetryService) as any, 'delay').mockResolvedValue(
+      undefined,
+    )
   })
 
   it('should forward the request and return the response data', async () => {
@@ -36,7 +50,7 @@ describe('ProxyService', () => {
       ),
     ).resolves.toEqual({ id: 1 })
     expect(httpService.request).toHaveBeenCalledWith({
-      method: 'POST',
+      method: 'post',
       url: `${gatewayConfig().users.url}/users`,
       data: { name: 'Ana' },
       headers: {
@@ -70,6 +84,17 @@ describe('ProxyService', () => {
     await expect(
       service.proxyRequest('users', 'GET', '/users'),
     ).rejects.toMatchObject({ status })
+  })
+
+  it('should retry four times before giving up', async () => {
+    httpService.request.mockReturnValue(
+      throwError(() => new AxiosError('x', 'ECONNREFUSED')),
+    )
+
+    await expect(
+      service.proxyRequest('users', 'GET', '/users'),
+    ).rejects.toThrow()
+    expect(httpService.request).toHaveBeenCalledTimes(5)
   })
 
   it('should report a healthy service', async () => {

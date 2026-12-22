@@ -18,21 +18,6 @@ export class AppController {
     return this.appService.getHello()
   }
 
-  @Public()
-  @Get('health')
-  async getHealth() {
-    return {
-      status: 'ok',
-      timestamp: new Date().toISOString(),
-      services: {
-        users: await this.proxyService.getServiceHealth('users'),
-        products: await this.proxyService.getServiceHealth('products'),
-        checkout: await this.proxyService.getServiceHealth('checkout'),
-        payments: await this.proxyService.getServiceHealth('payments'),
-      },
-    }
-  }
-
   // Rota protegida de exemplo: exige um token JWT válido
   @Get('me')
   getMe(@CurrentUser() user: AuthenticatedUser) {
