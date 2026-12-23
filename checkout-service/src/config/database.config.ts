@@ -1,13 +1,16 @@
+import { ConfigService } from '@nestjs/config';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 
-export const databaseConfig: TypeOrmModuleOptions = {
+export const databaseConfig = (
+  configService: ConfigService,
+): TypeOrmModuleOptions => ({
   type: 'postgres',
-  host: process.env.DB_HOST || 'localhost',
-  port: Number(process.env.DB_PORT) || 5432,
-  username: process.env.DB_USERNAME || 'postgres',
-  password: process.env.DB_PASSWORD || 'postgres',
-  database: process.env.DB_DATABASE || 'checkout_db',
-  entities: [__dirname + '/../**/*.entity{.ts,js}'],
-  synchronize: process.env.NODE_ENV !== 'production', // Apenas em dev
-  logging: process.env.NODE_ENV === 'development',
-};
+  host: configService.get<string>('DB_HOST', 'localhost'),
+  port: configService.get<number>('DB_PORT', 5434),
+  username: configService.get<string>('DB_USERNAME', 'postgres'),
+  password: configService.get<string>('DB_PASSWORD', 'postgres'),
+  database: configService.get<string>('DB_DATABASE', 'checkout_db'),
+  entities: [import.meta.dirname + '/../**/*.entity{.ts,.js}'],
+  synchronize: configService.get('NODE_ENV') !== 'production', // Apenas em dev
+  logging: configService.get('NODE_ENV') === 'development',
+});
